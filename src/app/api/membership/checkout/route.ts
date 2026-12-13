@@ -15,6 +15,7 @@ import {
   upsertDirectoryMember,
   userFromRequest,
 } from "@/lib/market";
+import { appUrlFromRequest } from "@/lib/app-url";
 import { createOpsClient } from "@/lib/supabase";
 
 export async function POST(req: Request) {
@@ -131,7 +132,7 @@ export async function POST(req: Request) {
   const stripe = new Stripe(key);
   const interval =
     plan.months === 12 ? { interval: "year" as const, interval_count: 1 } : { interval: "month" as const, interval_count: plan.months };
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://gorditopass.vercel.app";
+  const appUrl = appUrlFromRequest(req);
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     customer_email: profile.email,
