@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { ComplianceDocumentList } from "@/components/partner/ComplianceDocumentList";
 import {
   PartnerDesk,
   type PartnerDeskTab,
 } from "@/components/partner/PartnerDesk";
 import { RESTAURANTS, cityLabel, cuisineLabel } from "@/lib/data";
+import { documentChecklist } from "@/lib/partner-documents";
 import { dietaryResponsibilityLabel } from "@/lib/pricing";
 import type { InsightsPayload } from "@/lib/partner-insights";
 
@@ -126,9 +128,10 @@ type ApiRestaurant = InsightsPayload & {
   }[];
 };
 
-const TABS: { id: DeskTab | "signup" | "story" | "deals" | "menu" | "events" | "jobs" | "staff"; label: string }[] =
+const TABS: { id: DeskTab | "signup" | "documents" | "story" | "deals" | "menu" | "events" | "jobs" | "staff"; label: string }[] =
   [
     { id: "signup", label: "Signup" },
+    { id: "documents", label: "Documents" },
     { id: "home", label: "This week" },
     { id: "members", label: "My members" },
     { id: "log", label: "Scan log" },
@@ -347,6 +350,49 @@ export default function AdminRestaurantPage() {
           </button>
         ))}
       </div>
+
+      {tab === "documents" && (
+        <section className="mt-6 space-y-4">
+          <div className="gp-card gp-card-static p-5">
+            <h2 className="font-semibold">Compliance documents</h2>
+            <p className="mt-1 text-sm text-muted">
+              Files saved with this business’s intake. Open each one here. The
+              owner or manager can replace a file from their partner dashboard.
+            </p>
+          </div>
+          {data.applications.length === 0 ? (
+            <div className="gp-card gp-card-static p-5 text-sm text-muted">
+              No signup application on file, so there are no intake documents
+              for this restaurant.
+            </div>
+          ) : (
+            data.applications.map((app) => {
+              const payload = payloadOf(app);
+              const submitted = text(app.created_at);
+              return (
+                <div key={String(app.id)} className="gp-card gp-card-static p-5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 className="font-semibold">
+                      {text(app.name) || listing.name}
+                    </h2>
+                    <span className="gp-badge !normal-case">
+                      {text(app.status) || "pending"}
+                    </span>
+                  </div>
+                  {submitted && (
+                    <p className="mt-1 text-xs text-muted">
+                      Submitted {new Date(submitted).toLocaleString()}
+                    </p>
+                  )}
+                  <ComplianceDocumentList
+                    documents={documentChecklist(payload.uploads)}
+                  />
+                </div>
+              );
+            })
+          )}
+        </section>
+      )}
 
       {tab === "signup" && (
         <section className="mt-6 space-y-4">

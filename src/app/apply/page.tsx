@@ -9,6 +9,7 @@ import {
   OWNERSHIP_TYPES,
 } from "@/lib/pricing";
 import { useStore } from "@/lib/store";
+import { PARTNER_DOCUMENTS } from "@/lib/partner-documents";
 import type {
   ApplicationConcept,
   BusinessTypeId,
@@ -18,34 +19,10 @@ import type {
   OwnershipTypeId,
 } from "@/lib/types";
 
-const DOC_ACCEPT = "image/*,.pdf,.doc,.docx";
-
-const UPLOADS = [
-  { label: "Logo", required: true, accept: "image/*" },
-  { label: "Menu", required: true, accept: DOC_ACCEPT },
-  {
-    label: "Health department license (tied to the kitchen address)",
-    required: true,
-    accept: DOC_ACCEPT,
-  },
-  { label: "EIN", required: true, accept: DOC_ACCEPT },
-  { label: "State sales tax permit", required: true, accept: DOC_ACCEPT },
-  {
-    label: "Owner/manager food handler certification",
-    required: true,
-    accept: DOC_ACCEPT,
-  },
-  {
-    label: "Owner state issued ID/passport",
-    required: true,
-    accept: DOC_ACCEPT,
-  },
-  {
-    label: "Legal business name documentation",
-    required: true,
-    accept: DOC_ACCEPT,
-  },
-] as const;
+const UPLOADS = PARTNER_DOCUMENTS.map((item) => ({
+  ...item,
+  required: true as const,
+}));
 
 const POSITIONS = [
   { value: "manager", label: "Manager" },

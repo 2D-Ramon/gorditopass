@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { PasswordInput } from "@/components/PasswordInput";
 import { isLocalDemoHost } from "@/lib/public-site";
+import { ComplianceDocumentList } from "@/components/partner/ComplianceDocumentList";
+import { documentChecklist } from "@/lib/partner-documents";
 import { OpsHub, type OpsTab } from "./OpsHub";
 import { CITIES, cityLabel, cuisineLabel, RESTAURANTS } from "@/lib/data";
 import { asCity } from "@/lib/listing-map";
@@ -538,6 +540,11 @@ export default function AdminPage() {
       {visibleTab === "apps" && (
         <section className="mt-6 gp-card gp-card-static p-5">
           <h2 className="font-semibold">Restaurant applications</h2>
+          <p className="mt-1 text-sm text-muted">
+            Open each compliance file here. After approval, the same files are
+            on that restaurant’s Documents tab, and the owner or manager can
+            replace them from their partner dashboard.
+          </p>
           {appsList.length === 0 ? (
             <p className="mt-2 text-sm text-muted">
               None yet.{" "}
@@ -679,37 +686,11 @@ export default function AdminPage() {
                       </div>
                     )}
                     <p className="mt-3 text-[10px] font-semibold uppercase text-muted">
-                      Uploads ({uploads.length})
+                      Compliance documents
                     </p>
-                    {uploads.length === 0 ? (
-                      <p className="text-xs text-muted">None</p>
-                    ) : (
-                      <ul className="mt-2 space-y-2">
-                        {uploads.map((u) => (
-                          <li
-                            key={`${u.label}-${u.fileName}`}
-                            className="flex items-start gap-3 rounded-md border border-border px-2 py-2 text-xs"
-                          >
-                            {u.dataUrl && u.mimeType?.startsWith("image/") ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={u.dataUrl}
-                                alt=""
-                                className="h-14 w-14 rounded object-cover"
-                              />
-                            ) : (
-                              <span className="flex h-14 w-14 items-center justify-center rounded bg-elevated text-lg">
-                                📄
-                              </span>
-                            )}
-                            <div>
-                              <p className="font-medium">{u.label}</p>
-                              <p className="text-muted">{u.fileName}</p>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                    <ComplianceDocumentList
+                      documents={documentChecklist(uploads)}
+                    />
                     {(status === "pending" || status === "approved") && (
                       <div className="mt-3 flex gap-2">
                         <button

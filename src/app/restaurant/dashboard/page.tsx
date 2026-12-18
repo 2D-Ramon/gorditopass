@@ -29,6 +29,8 @@ import {
   PartnerDesk,
   type PartnerDeskTab,
 } from "@/components/partner/PartnerDesk";
+import { PartnerDocuments } from "@/components/partner/PartnerDocuments";
+import { canViewComplianceDocs } from "@/lib/partner-documents";
 
 type Tab =
   | PartnerDeskTab
@@ -38,7 +40,8 @@ type Tab =
   | "deal"
   | "menu"
   | "event"
-  | "job";
+  | "job"
+  | "documents";
 
 function PartnerSignIn() {
   const { signInDemo } = useStore();
@@ -319,7 +322,8 @@ export default function RestaurantDashboardPage() {
       t === "deal" ||
       t === "menu" ||
       t === "event" ||
-      t === "job"
+      t === "job" ||
+      t === "documents"
     ) {
       setTab(t);
     }
@@ -398,6 +402,8 @@ export default function RestaurantDashboardPage() {
   const canManage =
     user?.role === "restaurant" &&
     canManagePartnerContent(user.staffRole ?? "owner");
+  const canCompliance =
+    user?.role === "restaurant" && canViewComplianceDocs(user.staffRole);
   const liveStory = getRestaurantStory(restaurant?.id ?? "");
   const [storyDraft, setStoryDraft] = useState(liveStory);
 
@@ -589,6 +595,7 @@ export default function RestaurantDashboardPage() {
     { id: "inbox", label: "Inbox", managersOnly: true },
     { id: "reviews", label: "Reviews", managersOnly: true },
     { id: "hours", label: "Hours & tent", managersOnly: true },
+    { id: "documents", label: "Documents", managersOnly: true },
     ...(STAFF_REFERRAL_ENABLED
       ? [{ id: "enroll" as Tab, label: "Enroll customer", managersOnly: false }]
       : []),
@@ -598,7 +605,10 @@ export default function RestaurantDashboardPage() {
     { id: "event", label: "Events", managersOnly: true },
     { id: "job", label: "Jobs", managersOnly: true },
   ];
-  const tabs = allTabs.filter((t) => !t.managersOnly || canManage);
+  const tabs = allTabs.filter((t) => {
+    if (t.id === "documents") return canCompliance;
+    return !t.managersOnly || canManage;
+  });
 
   // If employee somehow on a locked tab, force scan/enroll
   const activeTab =
@@ -713,6 +723,11 @@ export default function RestaurantDashboardPage() {
         <p className="mt-3 text-xs text-muted no-print">
           Content tabs (our story, deals, menu, events, jobs) are limited to
           owner, manager, and marketing. Employees can redeem only.
+        </p>
+      )}
+      {canManage && !canCompliance && (
+        <p className="mt-3 text-xs text-muted no-print">
+          Compliance documents are limited to the owner and manager.
         </p>
       )}
 
@@ -890,6 +905,8 @@ export default function RestaurantDashboardPage() {
           </div>
         </section>
       )}
+
+      {activeTab === "documents" && canCompliance && <PartnerDocuments />}
 
       {activeTab === "story" && canManage && (
         <section className="mt-6 gp-card gp-card-static p-5">
