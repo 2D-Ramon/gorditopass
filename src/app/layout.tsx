@@ -11,12 +11,34 @@ const outfit = Outfit({
   subsets: ["latin"],
 });
 
+const siteTitle = `${PLATFORM.name} | Eat local. Pay less. Try something new.`;
+const ogImage = {
+  url: "https://gorditopass.com/og.png",
+  width: 1200,
+  height: 630,
+  alt: PLATFORM.name,
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://gorditopass.com"),
   title: {
     default: `${PLATFORM.name} — Local food member deals`,
     template: `%s · ${PLATFORM.name}`,
   },
   description: PLATFORM.mission,
+  openGraph: {
+    title: siteTitle,
+    description: PLATFORM.tagline,
+    url: "https://gorditopass.com",
+    type: "website",
+    images: [ogImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: PLATFORM.tagline,
+    images: [ogImage],
+  },
 };
 
 export default function RootLayout({
